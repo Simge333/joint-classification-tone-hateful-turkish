@@ -1,4 +1,4 @@
-# Joint Classification of Emotional Tone and Hateful Content in Turkish Speech
+# Joint Classification of Emotional Tone and Hateful Content in Turkish Speech: A Comparison of Acoustic and Text-Based Models
 
 > Code and data for the manuscript *"Joint Classification of Emotional Tone and Hateful Content in Turkish Speech: A Comparison of Acoustic and Text-Based Models"* (submitted to *PeerJ Computer Science*).
 >
