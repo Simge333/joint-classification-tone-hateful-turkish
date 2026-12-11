@@ -1,30 +1,128 @@
 # Joint Classification of Emotional Tone and Hateful Content in Turkish Speech
 
-**A comparison of acoustic and text-based models for Turkish hate speech
-detection**
+> Code and data for the manuscript *"Joint Classification of Emotional Tone and Hateful Content in Turkish Speech: A Comparison of Acoustic and Text-Based Models"* (submitted to *PeerJ Computer Science*).
 
-This repository contains the code and data associated with the study:
+**Contents:**
+[Title](#title) ·
+[Description](#description) ·
+[Dataset Information](#dataset-information) ·
+[Code Information](#code-information) ·
+[Usage Instructions](#usage-instructions) ·
+[Requirements](#requirements) ·
+[Methodology](#methodology) ·
+[Citations](#citations) ·
+[License & Contribution Guidelines](#license--contribution-guidelines)
 
-*"Joint Classification of Emotional Tone and Hateful Content in Turkish
-Speech: A Comparison of Acoustic and Text-Based Models."*
+---
 
-The project investigates two complementary classification tasks in
-Turkish speech and text:
+## Title
 
-  Task                       Classes
-  -------------------------- ----------------------------
-  Emotional tone of speech   aggressive, neutral, happy
-  Sentence content           hateful, neutral, positive
+**Joint Classification of Emotional Tone and Hateful Content in Turkish Speech: A Comparison of Acoustic and Text-Based Models**
 
-For audio, the study compares three classical machine-learning
-approaches (RBF-SVM, Gaussian Naive Bayes, and k-nearest neighbors) with
-three multi-task deep-learning architectures (1D-CNN, bidirectional GRU,
-and bidirectional LSTM). For text, fine-tuned BERTurk is compared with a
-TF-IDF and linear SVM baseline.
+Repository: https://github.com/Simge333/joint-classification-tone-hateful-turkish
 
-## 1. Repository structure
+---
 
-``` text
+## Description
+
+Hate speech detection is usually treated as a text classification problem. In speech, however, *how* something is said (tone, prosody) carries as much information as *what* is said. This project classifies Turkish speech along two axes at the same time:
+
+| Task | Classes |
+|---|---|
+| Tone of the speaker | aggressive, neutral, happy |
+| Content of the sentence | hateful, neutral, positive |
+
+The repository contains:
+
+- **Audio code:** three classical machine learning baselines (RBF-SVM, Gaussian Naive Bayes, k-nearest neighbors) and three multi-task deep learning models (1D-CNN, BiGRU, BiLSTM) that predict tone and content jointly from Turkish speech recordings.
+- **Text code:** a fine-tuned BERTurk model and a TF-IDF + linear SVM baseline for three-class content classification of the same sentences.
+- **Data:** a 120-sentence Turkish text dataset, 360 newly recorded Turkish speech files and their label file.
+
+All notebooks are stored **with their outputs**, so the reported results, classification reports and figures can be inspected without re-running them.
+
+---
+
+## Dataset Information
+
+The study uses two third-party text sources and one newly collected speech dataset. All data files are in the folder `joint-classification-tone-hateful-turkish/`.
+
+| File | Content | Size |
+|---|---|---|
+| `yuzYirmitext.xlsx` | Text dataset ("yüz yirmi" = "one hundred twenty") | 120 sentences |
+| `sesler.rar` | Speech recordings in WAV format ("sesler" = "recordings") | 360 files |
+| `labels.csv` | Tone and content labels of the speech recordings | 360 rows |
+
+### 1. Turkish Offensive Language Dataset (third-party source)
+
+| Item | Information |
+|---|---|
+| Original publication | Tanyel, T., Alkurdi, B., & Ayvaz, S. (2022). Linguistic-based data augmentation approach for offensive language detection. *7th International Conference on Computer Science and Engineering (UBMK)*, 1–6. |
+| DOI | https://doi.org/10.1109/UBMK55850.2022.9919562 |
+| Data repository | https://github.com/toygarr/lingda |
+| Use in this study | Hateful and neutral sentences were selected from this corpus and re-annotated into the target categories. |
+
+### 2. Çiçeksepeti.com customer reviews (third-party source)
+
+| Item | Information |
+|---|---|
+| Source | Customer reviews on the Turkish e-commerce platform çiçeksepeti.com (https://www.ciceksepeti.com) |
+| Collection method | Positive customer reviews were manually selected from publicly accessible product review pages. |
+| Use in this study | Positive sentences that balance the three content classes, because the offensive language corpus contains few positive expressions. |
+
+### 3. Text dataset: `yuzYirmitext.xlsx`
+
+120 Turkish sentences, 40 per class (hateful, neutral, positive).
+
+| Column | Type | Description |
+|---|---|---|
+| `text` | string | Turkish sentence |
+| `label` | integer | `0` = neutral, `1` = hateful, `2` = positive |
+| `kategori` | integer | Sentence index (1–120) |
+
+### 4. Newly collected speech dataset: `sesler.rar` and `labels.csv`
+
+| Item | Information |
+|---|---|
+| Speakers | 5 adult volunteers, native speakers of Turkish |
+| Sentences | 24 per speaker (8 hateful, 8 neutral, 8 positive), taken from the text dataset |
+| Tones | Each sentence read in 3 tones: aggressive, neutral, happy |
+| Total recordings | 360 WAV files (5 speakers × 24 sentences × 3 tones) |
+| Class balance | 40 recordings for each of the 9 content–tone combinations |
+| Processing | Loaded as mono audio and resampled to 22,050 Hz with librosa |
+| Annotation | Tone and content labels validated by three independent annotators |
+| Ethics approval | Çanakkale Onsekiz Mart University, Ethics Committee for Science and Engineering Sciences, approval number 2025-YÖNP-0007 |
+| Consent | Recordings were collected with the informed consent of all volunteers |
+
+Columns of `labels.csv` (one row per recording):
+
+| Column | Type | Description |
+|---|---|---|
+| `name` | string | WAV file name inside `sesler.rar` |
+| `content` | string | Content label: `hateful`, `neutral`, `positive` |
+| `tone` | string | Tone label: `aggresive`, `neutral`, `happy` (the spelling `aggresive` is used in the file) |
+| `sentence_id` | integer | Identifier of a speaker–sentence pair; its three tonal renditions share the same ID and are always placed in the same train/test partition |
+
+### How to load the data
+
+```python
+import pandas as pd
+import librosa
+
+labels = pd.read_csv("labels.csv")             # 360 rows: name, content, tone, sentence_id
+text   = pd.read_excel("yuzYirmitext.xlsx")    # 120 rows: text, label, kategori
+
+row = labels.iloc[0]
+signal, sr = librosa.load(f"sesler/{row['name']}", sr=22050, mono=True)
+print(row["content"], row["tone"], signal.shape, sr)
+```
+
+---
+
+## Code Information
+
+### Repository structure
+
+```text
 joint-classification-tone-hateful-turkish/
 ├── README.md
 ├── LICENSE
@@ -32,386 +130,196 @@ joint-classification-tone-hateful-turkish/
     ├── labels.csv
     ├── sesler.rar
     ├── yuzYirmitext.xlsx
-    ├── SVM/
-    │   └── svm2.ipynb
-    ├── Naive Bayes/
-    │   └── complementNB1.ipynb
-    ├── KNN/
-    │   └── knn.ipynb
-    ├── CNN/
-    │   └── CNN_deney1–5.ipynb
-    ├── GRU/
-    │   └── GRU_deney1–5.ipynb
-    ├── LSTM/
-    │   └── LSTM_deney1–5.ipynb
+    ├── SVM/svm2.ipynb
+    ├── Naive Bayes/complementNB1.ipynb
+    ├── KNN/knn.ipynb
+    ├── CNN/CNN_deney1.ipynb … CNN_deney5.ipynb      ("deney" = "experiment")
+    ├── GRU/GRU_deney1.ipynb … GRU_deney5.ipynb
+    ├── LSTM/LSTM_deney1.ipynb … LSTM_deney5.ipynb
     └── TURKBERT.ipynb
 ```
 
-The notebooks are provided with their saved outputs where available,
-allowing readers to inspect the reported outputs and figures without
-immediately rerunning the experiments.
+### Notebooks
 
-## 2. Dataset information
+| Notebook | Model | Input | Output |
+|---|---|---|---|
+| `SVM/svm2.ipynb` | RBF-SVM with standardization, PCA (98% variance) and grid search over C ∈ {100, 300, 500}, γ ∈ {10⁻⁴, 10⁻³} | 651-dim handcrafted acoustic features | Tone and content classification reports, confusion matrices, ROC curves |
+| `Naive Bayes/complementNB1.ipynb` | Two-stage Gaussian Naive Bayes (tone model, then content model using out-of-fold tone probabilities) with PCA, SMOTE/ADASYN oversampling and isotonic calibration | 422-dim acoustic features (425-dim for content) | Tone and content classification reports, confusion matrices |
+| `KNN/knn.ipynb` | kNN, k ∈ {3, 5, 7, 9, 11} selected by 5-fold cross-validation | 18-dim prosodic vector | Tone and content classification reports, confusion matrices |
+| `CNN/CNN_deney1–5.ipynb` | Multi-task 1D-CNN, five independent runs of identical code | Log-Mel spectrogram (250 × 128) + 18-dim prosodic vector | Tone and content results of each run |
+| `GRU/GRU_deney1–5.ipynb` | Multi-task BiGRU, five runs | Same as CNN | Same as CNN |
+| `LSTM/LSTM_deney1–5.ipynb` | Multi-task BiLSTM, five runs | Same as CNN | Same as CNN |
+| `TURKBERT.ipynb` | BERTurk (`savasy/bert-base-turkish-sentiment-cased`) with stratified 5-fold cross-validation; TF-IDF + linear SVM baseline | Sentence text | Per-fold and mean accuracy and macro F1, averaged 5-fold confusion matrix |
 
-The study uses a text dataset and a newly recorded Turkish speech
-dataset. The text material draws on two sources.
+The file name `complementNB1.ipynb` is historical; the model it contains is Gaussian Naive Bayes.
 
-### 2.1. Turkish Offensive Language Dataset
+---
 
-Hateful/offensive and neutral sentences were selected and re-annotated
-for the target categories from the Turkish Offensive Language Dataset
-described by Tanyel et al. (2022).
+## Usage Instructions
 
--   Original publication: Tanyel, T., Alkurdi, B., & Ayvaz, S. (2022).
-    "Linguistic-based data augmentation approach for offensive language
-    detection." *7th International Conference on Computer Science and
-    Engineering (UBMK)*, pp. 1--6.
--   DOI: https://doi.org/10.1109/UBMK55850.2022.9919562
--   Original repository: https://github.com/toygarr/lingda
+### Step 1: Download the repository and extract the recordings
 
-### 2.2. Positive Turkish sentences
-
-Positive customer-review sentences were manually selected from publicly
-accessible product-review pages on Çiçeksepeti.com to supplement the
-positive class. The original source and its applicable terms remain
-relevant to this material.
-
-### 2.3. Text dataset: `yuzYirmitext.xlsx`
-
-The text dataset contains 120 Turkish sentences, with 40 sentences in
-each class.
-
-  Column       Description
-  ------------ ----------------------------------------------
-  `text`       Turkish sentence
-  `label`      `0` = neutral, `1` = hateful, `2` = positive
-  `kategori`   Sentence index (1--120)
-
-### 2.4. Audio dataset: `sesler.rar`
-
-The audio dataset was collected for this study from five adult
-volunteers who are native Turkish speakers.
-
-  -----------------------------------------------------------------------
-  Property                            Description
-  ----------------------------------- -----------------------------------
-  Speakers                            5 volunteers
-
-  Sentences                           24 per speaker: 8 hateful, 8
-                                      neutral, and 8 positive
-
-  Reading styles                      Each sentence was recorded in
-                                      aggressive, neutral, and happy
-                                      tones
-
-  Total recordings                    360 WAV files
-
-  Audio format                        Mono, resampled to 22,050 Hz
-
-  Annotation                          Tone and content labels were
-                                      validated by three independent
-                                      annotators
-  -----------------------------------------------------------------------
-
-The audio metadata are provided in `labels.csv`.
-
-  -----------------------------------------------------------------------
-  Column                              Description
-  ----------------------------------- -----------------------------------
-  `name`                              Audio filename within the extracted
-                                      audio directory
-
-  `content`                           Content label: `hateful`,
-                                      `neutral`, or `positive`
-
-  `tone`                              Tone label: `aggresive`, `neutral`,
-                                      or `happy` (the spelling
-                                      `aggresive` is retained as used in
-                                      the metadata file)
-
-  `sentence_id`                       Identifier for a speaker--sentence
-                                      pair; the three tone recordings
-                                      associated with the same pair share
-                                      this identifier
-  -----------------------------------------------------------------------
-
-Each content--tone combination contains 40 recordings.
-
-**Ethics and participant consent:** Recordings were collected with the
-informed consent of all volunteers. Before public release, the authors
-should provide the exact ethics committee name and approval number here:
-**\[ETHICS COMMITTEE NAME: Çanakkale Onsekiz Mart University, Ethics Committee for Science and Engineering Sciences. APPROVAL NUMBER: 2025-YÖNP-0007\]**.
-
-## 3. Code information
-
-The implementation is organized as Jupyter notebooks.
-
-  --------------------------------------------------------------------------------------------
-  Notebook                            Model / approach   Input             Main outputs
-  ----------------------------------- ------------------ ----------------- -------------------
-  `SVM/svm2.ipynb`                    RBF-SVM;           651-dimensional   Tone/content
-                                      standardization,   handcrafted       classification
-                                      PCA (98%           acoustic features reports, confusion
-                                      variance), and                       matrices, ROC
-                                      grid search over C                   curves
-                                      and gamma                            
-
-  `Naive Bayes/complementNB1.ipynb`   Two-stage Gaussian 422-dimensional   Tone/content
-                                      Naive Bayes; PCA,  tone features and classification
-                                      oversampling,      425-dimensional   reports and
-                                      calibration, and   content features  confusion matrices
-                                      sentence-level                       
-                                      majority voting                      
-
-  `KNN/knn.ipynb`                     k-nearest          18-dimensional    Tone/content
-                                      neighbors; k       prosodic feature  classification
-                                      selected from 3,   vector            reports and
-                                      5, 7, 9, and 11                      confusion matrices
-                                      using five-fold                      
-                                      cross-validation                     
-
-  `CNN/CNN_deney1–5.ipynb`            Multi-task 1D-CNN; Mel-spectrogram   Tone/content
-                                      five runs          and prosodic      results for each
-                                                         features          run
-
-  `GRU/GRU_deney1–5.ipynb`            Multi-task         Mel-spectrogram   Tone/content
-                                      bidirectional GRU; and prosodic      results for each
-                                      five runs          features          run
-
-  `LSTM/LSTM_deney1–5.ipynb`          Multi-task         Mel-spectrogram   Tone/content
-                                      bidirectional      and prosodic      results for each
-                                      LSTM; five runs    features          run
-
-  `TURKBERT.ipynb`                    Fine-tuned BERTurk Turkish sentence  Per-fold and mean
-                                      and TF-IDF +       text              accuracy/macro-F1
-                                      linear SVM                           results and
-                                                                           confusion matrix
-  --------------------------------------------------------------------------------------------
-
-The filename `complementNB1.ipynb` is retained for historical reasons;
-the model reported in the notebook is Gaussian Naive Bayes.
-
-## 4. Requirements
-
-The notebooks were developed and run using Python 3.12 in Google Colab.
-A GPU is recommended for the deep-learning audio models and BERTurk.
-
-The main Python dependencies are:
-
--   `librosa` --- audio loading and signal processing
--   `numpy` --- numerical operations
--   `pandas` --- data handling
--   `scikit-learn` --- machine-learning models, preprocessing,
-    cross-validation, and evaluation
--   `imbalanced-learn` --- SMOTE and ADASYN
--   `tensorflow` --- 1D-CNN, BiGRU, and BiLSTM models
--   `torch` and `transformers` --- BERTurk
--   `emoji` --- text preprocessing
--   `openpyxl` --- Excel file reading
--   `matplotlib` and `seaborn` --- visualization
--   `joblib` --- model-related utilities
-
-Install the dependencies with:
-
-``` bash
-pip install librosa numpy pandas scikit-learn imbalanced-learn tensorflow torch transformers emoji openpyxl matplotlib seaborn joblib
-```
-
-The versions reported in the original experimental environment include
-Python 3.12, pandas 2.2.2, scikit-learn 1.6.1, PyTorch 2.9.0, and emoji
-2.15.0. Other package versions may depend on the runtime environment.
-
-## 5. Usage instructions
-
-### 5.1. Clone the repository and extract the audio files
-
-``` bash
+```bash
 git clone https://github.com/Simge333/joint-classification-tone-hateful-turkish.git
 cd joint-classification-tone-hateful-turkish/joint-classification-tone-hateful-turkish
+unrar x sesler.rar        # or use 7-Zip / WinRAR; this creates the folder sesler/
 ```
 
-Extract `sesler.rar` using a compatible archive utility such as 7-Zip or
-WinRAR. The extracted WAV files should be available in the `sesler/`
-directory.
+### Step 2: Set the data paths
 
-### 5.2. Configure data paths
+Each audio notebook defines two paths in its first code cell. Set them to the location of the data:
 
-The audio notebooks use the metadata file and extracted audio directory.
-In the data-loading cell of each audio notebook, configure:
-
-``` python
-CSV_PATH = "labels.csv"
-AUDIO_DIR = "sesler"
+```python
+CSV_PATH  = "labels.csv"   # path to labels.csv
+AUDIO_DIR = "sesler"       # folder with the extracted WAV files
 ```
 
-If the files are stored elsewhere, replace these values with the
-corresponding paths.
+- **Google Colab:** upload the inner `joint-classification-tone-hateful-turkish/` folder (including the extracted `sesler/` folder) to Google Drive, keep the line `drive.mount('/content/drive')` and set the paths, for example `CSV_PATH = "/content/drive/MyDrive/joint-classification-tone-hateful-turkish/labels.csv"`.
+- **Local computer:** delete the `drive.mount(...)` line and use the relative paths shown above.
 
-For Google Colab, upload the repository data to Google Drive, mount the
-drive in the notebook, and set the paths to the uploaded files. For
-local execution, remove or adapt any Google Drive mounting commands and
-use local paths.
+### Step 3: Run the audio models
 
-### 5.3. Run the audio experiments
+| Models | Notebooks to run | Result |
+|---|---|---|
+| Classical baselines | `SVM/svm2.ipynb`, `Naive Bayes/complementNB1.ipynb`, `KNN/knn.ipynb` | Tone and content results on the 72 test recordings |
+| Deep learning models | `CNN_deney1` to `CNN_deney5`, `GRU_deney1` to `GRU_deney5`, `LSTM_deney1` to `LSTM_deney5` | Tone and content results of one run per notebook; the mean ± SD over the five runs is reported in the paper |
 
-Run the notebooks according to the model you want to evaluate:
+Run every notebook from top to bottom (in Colab: *Runtime → Run all*).
 
--   **Classical machine learning:** `SVM/svm2.ipynb`,
-    `Naive Bayes/complementNB1.ipynb`, and `KNN/knn.ipynb`.
--   **Deep learning:** run the five experiment notebooks for the
-    selected architecture (`CNN_deney1–5`, `GRU_deney1–5`, or
-    `LSTM_deney1–5`).
+### Step 4: Run the text models
 
-Each deep-learning experiment evaluates tone and content classification.
-The study reports the mean and standard deviation across five runs.
+1. Open `TURKBERT.ipynb` and select a GPU runtime.
+2. In the data-loading cell, load the text dataset with `df = pd.read_excel("yuzYirmitext.xlsx")`.
+3. Run all cells. The notebook prints the accuracy and macro F1 of each fold, their mean ± SD, the averaged 5-fold confusion matrix and the TF-IDF + linear SVM baseline results.
 
-### 5.4. Run the text experiments
+### Notes on reproducibility
 
-Open `TURKBERT.ipynb` and ensure that `yuzYirmitext.xlsx` is available
-at the path specified in the data-loading cell. The dataset is loaded
-with:
+- The train/test split is fixed (`GroupShuffleSplit`, `random_state=42`) and identical in all audio notebooks.
+- Data augmentation, weight initialization and mini-batch order are random, so each deep-learning run gives slightly different results; for this reason every architecture was run five times.
+- BERTurk fine-tuning on a GPU is not fully deterministic, so a re-run can change the fold accuracies slightly.
 
-``` python
-import pandas as pd
+---
 
-df = pd.read_excel("yuzYirmitext.xlsx")
+## Requirements
+
+- Python ≥ 3.10 (the experiments were run with Python 3.12 on Google Colab)
+- A GPU is recommended for the deep learning models and BERTurk
+
+| Library | Version | Used for |
+|---|---|---|
+| numpy | ≥ 1.26 | Numerical operations |
+| pandas | 2.2.2 | Data handling |
+| scikit-learn | 1.6.1 | Classical models, PCA, grid search, data split, metrics |
+| imbalanced-learn | ≥ 0.12 | SMOTE and ADASYN oversampling |
+| librosa | ≥ 0.10 | Audio loading, Mel-spectrograms, MFCC, pitch shifting |
+| tensorflow (Keras) | ≥ 2.15 | 1D-CNN, BiGRU and BiLSTM models |
+| torch | 2.9.0 | BERTurk backend |
+| transformers | ≥ 4.46 | BERTurk fine-tuning |
+| emoji | 2.15.0 | Text cleaning |
+| openpyxl | ≥ 3.1 | Reading the Excel text dataset |
+| matplotlib | ≥ 3.7 | Figures |
+| seaborn | ≥ 0.13 | Confusion matrix heatmaps |
+| joblib | ≥ 1.3 | Saving models |
+
+Installation:
+
+```bash
+pip install "numpy>=1.26" "pandas==2.2.2" "scikit-learn==1.6.1" "imbalanced-learn>=0.12" "librosa>=0.10" "tensorflow>=2.15" "torch==2.9.0" "transformers>=4.46" "emoji==2.15.0" "openpyxl>=3.1" "matplotlib>=3.7" "seaborn>=0.13" "joblib>=1.3"
 ```
 
-A GPU runtime is recommended for BERTurk. Run the notebook cells to
-fine-tune and evaluate BERTurk and to obtain the TF-IDF + linear SVM
-baseline results.
+On Google Colab all libraries except `emoji` are already installed; run `!pip install -q emoji` before `TURKBERT.ipynb`.
 
-## 6. Methodology
+---
 
-### 6.1. Audio preprocessing and feature extraction
+## Methodology
 
-1.  Audio recordings are loaded as mono signals and resampled to 22,050
-    Hz.
-2.  For deep-learning models, Mel-spectrograms are computed using 128
-    Mel bands and an upper frequency limit of 8,000 Hz. The
-    representations are converted to decibels and padded or truncated to
-    250 frames, producing a 250 × 128 input.
-3.  An 18-dimensional prosodic feature vector is used by the kNN and
-    deep-learning models. It includes the mean of 13 MFCCs, mean and
-    standard deviation of RMS energy, mean and standard deviation of
-    zero-crossing rate, and tempo.
-4.  Handcrafted acoustic feature sets are used by the SVM (651
-    dimensions) and Gaussian Naive Bayes (422 dimensions) approaches.
+### 1. Audio preprocessing and features
 
-### 6.2. Data partitioning and augmentation
+1. Every recording is loaded as mono audio at 22,050 Hz.
+2. **Log-Mel spectrogram** (deep learning models): 128 Mel bands (maximum frequency 8,000 Hz), converted to decibels and padded or truncated to 250 frames, which gives a 250 × 128 input.
+3. **18-dim prosodic vector** (deep learning models and kNN): mean of 13 MFCCs, mean and standard deviation of RMS energy, mean and standard deviation of the zero-crossing rate, and tempo; standardized with statistics of the training split only.
+4. **Handcrafted acoustic features** for SVM (651-dim) and Gaussian Naive Bayes (422-dim): MFCC and delta statistics, spectral, chroma and Mel-spectrogram statistics; Gaussian Naive Bayes also uses fundamental frequency (F0) statistics.
 
-The 360 recordings are divided into 288 training recordings and 72 test
-recordings using `GroupShuffleSplit` with `test_size=0.2` and
-`random_state=42`, grouped by `sentence_id`. The same partition is used
-across the audio notebooks.
+### 2. Text preprocessing
 
-For the deep-learning experiments, each original training recording is
-augmented with ten additional versions: five using white noise and five
-using pitch shifting. This produces 3,168 training samples. The test
-recordings are not augmented. The classical machine-learning models use
-the original 288 training recordings.
+Lower-casing, conversion of emojis to text, and removal of URLs, mentions, hashtags and non-letter characters.
 
-### 6.3. Model training
+### 3. Data split and augmentation
 
-The multi-task deep-learning architectures jointly predict tone and
-content. The acoustic representation is processed by a 1D-CNN, BiGRU, or
-BiLSTM branch, while the prosodic vector is processed by a dense layer.
-The resulting representations are concatenated and passed to shared
-dense layers, followed by separate softmax output heads for tone and
-content.
+1. The 360 recordings are split into 288 training and 72 test recordings with `GroupShuffleSplit(test_size=0.2, random_state=42)`, grouped by `sentence_id`.
+2. For the deep learning models only, every training recording receives 10 augmented copies: 5 with white noise (noise factor 0.002–0.010) and 5 with pitch shifting (−3, −2, −1, +1, +2 semitones). This gives 3,168 training samples. The test recordings are never augmented.
+3. The classical models are trained on the 288 original training recordings.
 
-The notebooks implement the training configurations, loss weighting,
-early stopping, and learning-rate scheduling used in the experiments.
-Each deep-learning architecture is repeated five times, and the results
-are summarized using mean and standard deviation.
+### 4. Models and training
 
-For text classification, BERTurk
-(`savasy/bert-base-turkish-sentiment-cased`) is fine-tuned for
-three-class classification using stratified five-fold cross-validation.
-A TF-IDF representation with unigram and bigram features and a linear
-SVM is used as the baseline.
+| Model | Settings |
+|---|---|
+| Multi-task deep models | A 1D-CNN (64, 128, 256 filters, global average pooling) or a three-layer BiGRU/BiLSTM (128, 64, 32 units) encodes the Mel-spectrogram; the prosodic vector passes through a 32-unit dense layer; both are concatenated, passed through shared dense layers (256, 128 units) and split into two softmax heads for tone and content |
+| Loss | Weighted sparse categorical cross-entropy (tone 0.1, content 0.9) |
+| Optimizer | Adam; learning rate 5 × 10⁻⁴ (CNN, BiLSTM) or 10⁻³ (BiGRU); batch size 64 (CNN) or 32 (BiGRU, BiLSTM) |
+| Training control | Up to 200 epochs, early stopping (patience 30, best weights restored), ReduceLROnPlateau (factor 0.5, patience 15) |
+| Repetitions | Five runs per deep architecture on the same split; mean ± SD reported |
+| BERTurk | Classification head re-initialized for three classes; stratified 5-fold cross-validation; learning rate 2 × 10⁻⁵, batch size 8, 3 epochs, maximum sequence length 128 |
+| TF-IDF baseline | Unigrams and bigrams (up to 10,000 features) with a linear SVM; 5-fold cross-validation |
 
-## 7. Reported results
+### 5. Evaluation
 
-### 7.1. Audio classification
+- Audio models: accuracy, per-class precision, recall and F1, macro F1 and confusion matrices on the 72 test recordings.
+- Text models: mean ± SD of accuracy and macro F1 over the five folds, and the averaged 5-fold confusion matrix.
 
-The following results are reported for the 72-recording test set.
+### 6. Results reported in the manuscript
 
-  Model                    Tone accuracy (%)   Content accuracy (%)
-  ---------------------- ------------------- ----------------------
-  RBF-SVM                              88.89                  61.11
-  Gaussian Naive Bayes                 83.33                  55.56
-  kNN                                  79.17                  58.33
-  1D-CNN (five runs)            75.00 ± 7.54           63.33 ± 5.25
-  BiGRU (five runs)            75.28 ± 11.60           55.83 ± 2.48
-  BiLSTM (five runs)           66.11 ± 10.79           54.17 ± 3.26
+| Audio model (72 test recordings) | Tone accuracy (%) | Content accuracy (%) |
+|---|---|---|
+| RBF-SVM | 88.89 | 61.11 |
+| Gaussian Naive Bayes | 83.33 | 55.56 |
+| kNN | 79.17 | 58.33 |
+| 1D-CNN (5 runs) | 75.00 ± 7.54 | 63.33 ± 5.25 |
+| BiGRU (5 runs) | 75.28 ± 11.60 | 55.83 ± 2.48 |
+| BiLSTM (5 runs) | 66.11 ± 10.79 | 54.17 ± 3.26 |
 
-### 7.2. Text classification
+| Text model (120 sentences, 5-fold CV) | Accuracy (%) | Macro F1 |
+|---|---|---|
+| BERTurk | 78.3 ± 6.1 | 0.766 ± 0.077 |
+| TF-IDF + linear SVM | 60.0 | 0.578 |
 
-The following results are reported for the 120-sentence text dataset
-using five-fold cross-validation.
+### 7. Limitations
 
-  Model                   Accuracy (%)        Macro-F1
-  --------------------- -------------- ---------------
-  BERTurk                   78.3 ± 6.1   0.766 ± 0.077
-  TF-IDF + linear SVM             60.0           0.578
+- The dataset is small (360 recordings from 5 speakers) and consists of read speech recorded in a controlled setting.
+- For the deep learning models no separate validation set was used: the test partition also served as the monitoring set for early stopping and learning-rate scheduling, so their accuracies may be slightly optimistic.
+- The split groups recordings by speaker–sentence pair; the same sentence text read by a different speaker can occur in both partitions.
 
-These results indicate that acoustic features are useful for recognizing
-emotional tone, while text-based modeling provides stronger performance
-for sentence-content classification in the reported experiments.
+---
 
-## 8. Limitations
+## Citations
 
-The following limitations should be considered when interpreting the
-results:
+If you use this code or data, please cite the accompanying manuscript:
 
--   The audio dataset is relatively small (360 recordings from five
-    speakers) and consists of read speech collected in a controlled
-    setting.
--   In the deep-learning experiments, the test partition was also used
-    for monitoring early stopping and learning-rate scheduling.
-    Therefore, the reported deep-learning test results may be
-    optimistic.
--   The audio split groups recordings by `sentence_id`; the same
-    sentence text spoken by different speakers may consequently appear
-    in both partitions.
+> Avcı, E., Kaplan, S. B., Strazimiri, T., Karasulu, B., Dinç Aydemir, S., & Borandağ, E. Joint Classification of Emotional Tone and Hateful Content in Turkish Speech: A Comparison of Acoustic and Text-Based Models. Manuscript submitted to *PeerJ Computer Science*.
 
-## 9. Citations
+Third-party data, models and software used in this work:
 
-If you use this repository, please cite the associated research article:
+1. Tanyel, T., Alkurdi, B., & Ayvaz, S. (2022). Linguistic-based data augmentation approach for offensive language detection. *7th International Conference on Computer Science and Engineering (UBMK)*, 1–6. https://doi.org/10.1109/UBMK55850.2022.9919562
+2. Schweter, S. (2020). BERTurk – BERT models for Turkish. *Zenodo*. https://doi.org/10.5281/zenodo.3770924
+3. McFee, B., Raffel, C., Liang, D., Ellis, D. P. W., McVicar, M., Battenberg, E., & Nieto, O. (2015). librosa: Audio and music signal analysis in Python. *Proceedings of the 14th Python in Science Conference*, 18–25.
+4. Pedregosa, F., et al. (2011). Scikit-learn: Machine learning in Python. *Journal of Machine Learning Research*, 12, 2825–2830.
+5. Wolf, T., et al. (2020). Transformers: State-of-the-art natural language processing. *Proceedings of EMNLP 2020: System Demonstrations*, 38–45.
 
-**\[Joint Classiûcation of Emotional Tone and Hateful Content in
-Turkish Speech: A Comparison of Acoustic and Text-Based
-Models, DOI WHEN AVAILABLE\]**
+---
 
-Relevant third-party resources include:
+## License & Contribution Guidelines
 
--   Tanyel, T., Alkurdi, B., & Ayvaz, S. (2022). "Linguistic-based data
-    augmentation approach for offensive language detection." *7th
-    International Conference on Computer Science and Engineering
-    (UBMK)*, 1--6. https://doi.org/10.1109/UBMK55850.2022.9919562
--   Schweter, S. (2020). *BERTurk -- BERT models for Turkish*. Zenodo.
-    https://doi.org/10.5281/zenodo.3770924
--   McFee, B., et al. (2015). "librosa: Audio and music signal analysis
-    in Python." *Proceedings of the Python in Science Conference*,
-    18--25.
--   Pedregosa, F., et al. (2011). "Scikit-learn: Machine Learning in
-    Python." *Journal of Machine Learning Research*, 12, 2825--2830.
+### License
 
-## 10. License and contribution guidelines
+- **Code:** MIT License (see the [LICENSE](LICENSE) file).
+- **Speech recordings (`sesler.rar`) and `labels.csv`:** provided for non-commercial research use only. The recordings must not be used to identify the speakers.
+- **Third-party text:** sentences from the Turkish Offensive Language Dataset and from çiçeksepeti.com remain subject to the terms of their original sources.
 
-The code is distributed under the MIT License; see the `LICENSE` file.
+### Contribution guidelines
 
-The audio recordings and `labels.csv` are provided for research
-purposes. The recordings must not be used to identify the speakers or
-for commercial purposes. Text obtained from third-party sources remains
-subject to the terms and conditions of those sources.
+- Report bugs or ask questions by opening an issue on GitHub (*Issues → New issue*).
+- For larger changes, open an issue first to discuss the proposed change, then submit a pull request.
 
-Bug reports and suggestions are welcome through GitHub Issues. For
-substantial proposed changes, please open an issue before submitting a
-contribution.
+### Authors
 
-## 11. Authors
-
-Elif Avcı, Simge Buse Kaplan, Tesnim Strazimiri, Bahadır Karasulu, Sibel
-Dinç Aydemir, and Emin Borandağ (corresponding author).
+Elif Avcı, Simge Buse Kaplan, Tesnim Strazimiri, Bahadır Karasulu, Sibel Dinç Aydemir, Emin Borandağ (corresponding author: emin.borandag@cbu.edu.tr)
