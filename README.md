@@ -13,6 +13,8 @@
 [Citations](#citations) ·
 [License & Contribution Guidelines](#license--contribution-guidelines)
 
+**Detailed documentation:** each section below is also available as a separate page in the [project wiki](https://github.com/Simge333/joint-classification-tone-hateful-turkish/wiki).
+
 ---
 
 ## Title
@@ -24,6 +26,8 @@ Repository: https://github.com/Simge333/joint-classification-tone-hateful-turkis
 ---
 
 ## Description
+
+> 📖 Details: [Wiki – Description](https://github.com/Simge333/joint-classification-tone-hateful-turkish/wiki/Description)
 
 Hate speech detection is usually treated as a text classification problem. In speech, however, *how* something is said (tone, prosody) carries as much information as *what* is said. This project classifies Turkish speech along two axes at the same time:
 
@@ -43,6 +47,8 @@ All notebooks are stored **with their outputs**, so the reported results, classi
 ---
 
 ## Dataset Information
+
+> 📖 Details: [Wiki – Dataset Information](https://github.com/Simge333/joint-classification-tone-hateful-turkish/wiki/Dataset-Information)
 
 The study uses two third-party text sources and one newly collected speech dataset. All data files are in the folder `joint-classification-tone-hateful-turkish/`.
 
@@ -120,6 +126,8 @@ print(row["content"], row["tone"], signal.shape, sr)
 
 ## Code Information
 
+> 📖 Details: [Wiki – Code Information](https://github.com/Simge333/joint-classification-tone-hateful-turkish/wiki/Code-Information)
+
 ### Repository structure
 
 ```text
@@ -156,6 +164,8 @@ The file name `complementNB1.ipynb` is historical; the model it contains is Gaus
 ---
 
 ## Usage Instructions
+
+> 📖 Details: [Wiki – Usage Instructions](https://github.com/Simge333/joint-classification-tone-hateful-turkish/wiki/Usage-Instructions)
 
 ### Step 1: Download the repository and extract the recordings
 
@@ -202,6 +212,8 @@ Run every notebook from top to bottom (in Colab: *Runtime → Run all*).
 
 ## Requirements
 
+> 📖 Details: [Wiki – Requirements](https://github.com/Simge333/joint-classification-tone-hateful-turkish/wiki/Requirements)
+
 - Python ≥ 3.10 (the experiments were run with Python 3.12 on Google Colab)
 - A GPU is recommended for the deep learning models and BERTurk
 
@@ -232,6 +244,8 @@ On Google Colab all libraries except `emoji` are already installed; run `!pip in
 ---
 
 ## Methodology
+
+> 📖 Details: [Wiki – Methodology](https://github.com/Simge333/joint-classification-tone-hateful-turkish/wiki/Methodology)
 
 ### 1. Audio preprocessing and features
 
@@ -278,10 +292,14 @@ Lower-casing, conversion of emojis to text, and removal of URLs, mentions, hasht
 | BiGRU (5 runs) | 75.28 ± 11.60 | 55.83 ± 2.48 |
 | BiLSTM (5 runs) | 66.11 ± 10.79 | 54.17 ± 3.26 |
 
+*Note:* The values for 1D-CNN, BiGRU and BiLSTM are the **mean ± standard deviation over five independent training runs** (one run per notebook, `*_deney1` to `*_deney5`), all evaluated on the same 72 test recordings. The values for RBF-SVM, Gaussian Naive Bayes and kNN come from a single run of each notebook. The confusion matrices shown in the deep-learning notebooks belong to the individual run of that notebook.
+
 | Text model (120 sentences, 5-fold CV) | Accuracy (%) | Macro F1 |
 |---|---|---|
 | BERTurk | 78.3 ± 6.1 | 0.766 ± 0.077 |
 | TF-IDF + linear SVM | 60.0 | 0.578 |
+
+*Note:* The BERTurk values are the **mean ± standard deviation over the five cross-validation folds**; the TF-IDF + linear SVM values are the mean over the same number of folds.
 
 ### 7. Limitations
 
@@ -292,6 +310,8 @@ Lower-casing, conversion of emojis to text, and removal of URLs, mentions, hasht
 ---
 
 ## Citations
+
+> 📖 Details: [Wiki – Citations](https://github.com/Simge333/joint-classification-tone-hateful-turkish/wiki/Citations)
 
 If you use this code or data, please cite the accompanying manuscript:
 
@@ -308,6 +328,8 @@ Third-party data, models and software used in this work:
 ---
 
 ## License & Contribution Guidelines
+
+> 📖 Details: [Wiki – License & Contribution Guidelines](https://github.com/Simge333/joint-classification-tone-hateful-turkish/wiki/License-and-Contribution-Guidelines)
 
 ### License
 
